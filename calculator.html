@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stylish Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a, #333);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .calculator {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.4);
+            width: 350px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ff9800;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            outline: none;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        button {
+            background: #ff9800;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        button:hover {
+            background: #e68900;
+            transform: scale(1.05);
+        }
+
+        #result {
+            font-weight: bold;
+            margin-top: 10px;
+            color: #00e676;
+        }
+
+        h3 {
+            margin-top: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 5px;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        ul li {
+            background: rgba(255,255,255,0.05);
+            margin-bottom: 5px;
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        #clearHistory {
+            margin-top: 10px;
+            background: #ff3d00;
+        }
+
+        #clearHistory:hover {
+            background: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <h1>🖩 Stylish Calculator</h1>
+        <input type="text" id="expression" placeholder="Enter expression">
+        <button id="calculateBtn">Calculate</button>
+        <h3 id="result">Result:</h3>
+
+        <h3>History:</h3>
+        <ul id="historyList"></ul>
+        <button id="clearHistory">Clear History</button>
+    </div>
+
+    <script>
+        let expression = document.querySelector("#expression");
+        let result = document.querySelector("#result");
+        let historyList = document.querySelector("#historyList");
+
+        // Load history from localStorage
+        function loadHistory() {
+            historyList.innerHTML = "";
+            let history = JSON.parse(localStorage.getItem("calcHistory")) || [];
+            history.forEach(entry => {
+                let li = document.createElement("li");
+                li.textContent = entry;
+                historyList.appendChild(li);
+            });
+        }
+
+        // Save to history
+        function saveToHistory(entry) {
+            let history = JSON.parse(localStorage.getItem("calcHistory")) || [];
+            history.push(entry);
+            localStorage.setItem("calcHistory", JSON.stringify(history));
+            loadHistory();
+        }
+
+        // Calculate expression
+        document.querySelector("#calculateBtn").addEventListener('click', function () {
+            try {
+                let expr = expression.value;
+                let res = eval(expr);
+                result.textContent = "Result: " + res;
+                saveToHistory(expr + " = " + res);
+                expression.value = "";
+            } catch {
+                result.textContent = "Invalid Expression!";
+            }
+        });
+
+        // Clear history
+        document.getElementById("clearHistory").addEventListener('click', function () {
+            localStorage.removeItem("calcHistory");
+            loadHistory();
+        });
+
+        // Load history on start
+        loadHistory();
+    </script>
+
+</body>
+</html>
